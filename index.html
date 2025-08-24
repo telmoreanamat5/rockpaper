@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rock · Paper · Scissors</title>
+  <style>
+    :root {
+      --bg: #0f1226;
+      --card: #15193a;
+      --text: #e8ebff;
+      --muted: #aab0d6;
+      --accent: #6c7dff;
+      --win: #28c76f;
+      --lose: #ff4d4f;
+      --tie: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+      background: radial-gradient(1200px 800px at 20% 0%, #1b2050, var(--bg));
+      color: var(--text); display: grid; place-items: center; min-height: 100svh; padding: 24px;
+    }
+    .app { width: min(720px, 100%); background: linear-gradient(180deg, #171c43, var(--card)); border-radius: 24px; padding: 28px; box-shadow: 0 10px 30px #0b0e25aa; }
+    h1 { margin: 0 0 6px; font-weight: 800; letter-spacing: .5px; }
+    .subtitle { margin: 0 0 24px; color: var(--muted); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .panel {
+      background: #0f1433; border: 1px solid #263072; border-radius: 16px; padding: 16px; min-height: 130px;
+    }
+    .panel h3 { margin: 0 0 6px; font-size: 14px; color: var(--muted); font-weight: 600; }
+    .choice { font-size: 40px; margin-top: 8px; min-height: 48px; }
+    .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0 8px; }
+    button {
+      appearance: none; border: 1px solid #2c377f; background: #1b2252; color: var(--text); padding: 12px 14px; border-radius: 12px; font-size: 16px; cursor: pointer; transition: transform .05s ease, filter .25s ease, border-color .25s;
+    }
+    button:hover { filter: brightness(1.1); border-color: var(--accent); }
+    button:active { transform: translateY(1px); }
+    .result { margin: 14px 0 6px; font-size: 18px; font-weight: 700; min-height: 24px; }
+    .result.win { color: var(--win); }
+    .result.lose { color: var(--lose); }
+    .result.tie { color: var(--tie); }
+    .scorebar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 8px; }
+    .score { display: flex; gap: 12px; }
+    .badge { background: #11163a; border: 1px solid #2b3578; border-radius: 999px; padding: 8px 12px; font-weight: 700; }
+    .footer { display: flex; gap: 8px; margin-top: 16px; justify-content: flex-end; }
+    .small { font-size: 12px; color: var(--muted); text-align: center; margin-top: 14px; }
+    @media (max-width: 560px) {
+      .row { grid-template-columns: 1fr; }
+      .controls { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="Rock Paper Scissors game">
+    <h1>Rock · Paper · Scissors</h1>
+    <p class="subtitle">Best of luck! Pick a move below.</p>
+
+    <div class="row">
+      <div class="panel" aria-live="polite" aria-atomic="true">
+        <h3>Your choice</h3>
+        <div id="userChoice" class="choice">—</div>
+      </div>
+      <div class="panel" aria-live="polite" aria-atomic="true">
+        <h3>Computer</h3>
+        <div id="cpuChoice" class="choice">—</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button data-move="rock">✊ Rock</button>
+      <button data-move="paper">✋ Paper</button>
+      <button data-move="scissors">✌️ Scissors</button>
+    </div>
+
+    <div id="result" class="result">Make a move to start!</div>
+
+    <div class="scorebar">
+      <div class="score">
+        <span class="badge" id="youScore">You: 0</span>
+        <span class="badge" id="cpuScore">CPU: 0</span>
+        <span class="badge" id="ties">Ties: 0</span>
+      </div>
+      <div class="footer">
+        <button id="reset">Reset</button>
+      </div>
+    </div>
+
+    <p class="small">Open-source mini game · works offline · deploy to GitHub Pages.</p>
+  </div>
+
+  <script>
+    const MOVES = ['rock', 'paper', 'scissors'];
+    const EMOJI = { rock: '✊', paper: '✋', scissors: '✌️' };
+
+    const userEl = document.getElementById('userChoice');
+    const cpuEl = document.getElementById('cpuChoice');
+    const resultEl = document.getElementById('result');
+    const youScoreEl = document.getElementById('youScore');
+    const cpuScoreEl = document.getElementById('cpuScore');
+    const tiesEl = document.getElementById('ties');
+
+    let score = { you: 0, cpu: 0, tie: 0 };
+
+    const cpuMove = () => MOVES[Math.floor(Math.random() * MOVES.length)];
+
+    const decide = (u, c) =>
+      u === c ? 'tie' :
+      (u === 'rock' && c === 'scissors') ||
+      (u === 'paper' && c === 'rock') ||
+      (u === 'scissors' && c === 'paper') ? 'win' : 'lose';
+
+    const updateUI = (user, cpu, outcome) => {
+      userEl.textContent = user ? `${EMOJI[user]} ${user}` : '—';
+      cpuEl.textContent = cpu ? `${EMOJI[cpu]} ${cpu}` : '—';
+      resultEl.className = `result ${outcome}`;
+      if (outcome === 'win') resultEl.textContent = `You win! ${user} beats ${cpu}.`;
+      else if (outcome === 'lose') resultEl.textContent = `You lose! ${cpu} beats ${user}.`;
+      else if (outcome === 'tie' && user) resultEl.textContent = `It's a tie! You both chose ${user}.`;
+      else resultEl.textContent = 'Make a move to start!';
+
+      youScoreEl.textContent = `You: ${score.you}`;
+      cpuScoreEl.textContent = `CPU: ${score.cpu}`;
+      tiesEl.textContent = `Ties: ${score.tie}`;
+    };
+
+    const play = user => {
+      const cpu = cpuMove();
+      const outcome = decide(user, cpu);
+      if (outcome === 'win') score.you++;
+      else if (outcome === 'lose') score.cpu++;
+      else score.tie++;
+      updateUI(user, cpu, outcome);
+      localStorage.setItem('rps-score', JSON.stringify(score));
+    };
+
+    const reset = () => {
+      score = { you: 0, cpu: 0, tie: 0 };
+      localStorage.setItem('rps-score', JSON.stringify(score));
+      updateUI(null, null, '');
+      resultEl.textContent = 'Scores reset. Make a move!';
+    };
+
+    (function init() {
+      const saved = JSON.parse(localStorage.getItem('rps-score'));
+      if (saved) score = { you: saved.you || 0, cpu: saved.cpu || 0, tie: saved.tie || 0 };
+      updateUI(null, null, '');
+      document.querySelectorAll('button[data-move]').forEach(btn =>
+        btn.addEventListener('click', () => play(btn.dataset.move))
+      );
+      document.getElementById('reset').addEventListener('click', reset);
+    })();
+  </script>
+</body>
+</html>
